@@ -17,24 +17,25 @@ export default function About() {
 
   useEffect(() => {
     async function fetchCarouselImages() {
+      const allFetchedImages: string[] = [defaultLogo];
       try {
-        const allFetchedImages: string[] = [defaultLogo];
-
         // Fetch from 'carrossel' folder
-        const { data: carrosselData } = await supabase.storage.from("portfolio-ohmix").list("carrossel", { limit: 50 });
-        if (carrosselData) {
+        const { data: carrosselData, error } = await supabase.storage
+          .from("portfolio-ohmix")
+          .list("carrossel", { limit: 50 });
+
+        if (!error && carrosselData) {
           carrosselData.forEach(file => {
-             if (file.name && file.name !== ".emptyFolderPlaceholder" && file.id) {
-                const { data } = supabase.storage.from("portfolio-ohmix").getPublicUrl(`carrossel/${file.name}`);
-                allFetchedImages.push(data.publicUrl);
-             }
+            if (file.name && file.name !== ".emptyFolderPlaceholder" && file.id) {
+              const { data } = supabase.storage.from("portfolio-ohmix").getPublicUrl(`carrossel/${file.name}`);
+              allFetchedImages.push(data.publicUrl);
+            }
           });
         }
-
-        setImages(allFetchedImages);
-      } catch (error) {
-        console.error("Erro ao buscar imagens do Supabase:", error);
+      } catch {
+        // Fallback silently to defaultLogo
       } finally {
+        setImages(allFetchedImages);
         setLoading(false);
       }
     }
@@ -42,21 +43,21 @@ export default function About() {
     fetchCarouselImages();
   }, []);
 
-  const handleNext = (e?: React.MouseEvent) => {
+  const handleNext = (e?: { stopPropagation: () => void }) => {
     e?.stopPropagation();
     setCurrentIndex((prevIndex) => (prevIndex === images.length - 1 ? 0 : prevIndex + 1));
   };
 
-  const handlePrev = (e?: React.MouseEvent) => {
+  const handlePrev = (e?: { stopPropagation: () => void }) => {
     e?.stopPropagation();
     setCurrentIndex((prevIndex) => (prevIndex === 0 ? images.length - 1 : prevIndex - 1));
   };
 
-  const handleZoomIn = (e?: React.MouseEvent) => {
+  const handleZoomIn = (e?: { stopPropagation: () => void }) => {
     e?.stopPropagation();
     setZoomLevel(prev => Math.min(prev + 0.5, 4));
   }
-  const handleZoomOut = (e?: React.MouseEvent) => {
+  const handleZoomOut = (e?: { stopPropagation: () => void }) => {
     e?.stopPropagation();
     setZoomLevel(prev => Math.max(prev - 0.5, 0.5));
   }
@@ -92,7 +93,7 @@ export default function About() {
                 Na <span className="text-white font-bold">OHMIX</span>, acreditamos que a eletricidade deve ser sinônimo de segurança absoluta e eficiência energética. Com uma trajetória pautada pelo rigor técnico, transformamos a forma como você interage com a energia.
               </p>
               <p>
-                Nossa missão é oferecer soluções completas e inteligentes, desde manutenções preventivas essenciais até os mais sofisticados projetos de automação residencial e energia solar fotovoltaica.
+                Nossa missão é oferecer soluções completas e inteligentes para ambientes residenciais, comerciais e industriais, desde instalações e manutenções elétricas gerais, quadros de distribuição e padrão de entrada até projetos modernos de automação residencial, CFTV e segurança.
               </p>
             </div>
             

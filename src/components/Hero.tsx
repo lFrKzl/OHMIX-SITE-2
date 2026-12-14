@@ -18,7 +18,7 @@ export default function Hero() {
           transition={{ duration: 0.8 }}
           className="text-4xl md:text-6xl font-bold mb-4"
         >
-          Tecnologia e Segurança em Soluções Elétricas
+          Tecnologia, Qualidade e Segurança em Soluções Elétricas
         </motion.h1>
         <motion.p 
           initial={{ opacity: 0, y: 20 }}

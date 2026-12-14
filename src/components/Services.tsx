@@ -1,55 +1,37 @@
 import { motion } from "motion/react";
 import { 
   Plug, 
-  Home, 
   Server, 
-  Sun, 
   Smartphone, 
   Cctv, 
-  UtilityPole, 
-  ClipboardList 
+  UtilityPole 
 } from "lucide-react";
 
 const services = [
   {
     icon: Plug,
-    title: "Manutenção elétrica geral (Residencial & Comercial)",
-    description: "Serviços completos de reparo e prevenção para garantir o funcionamento seguro e eficiente de todas as suas instalações elétricas."
-  },
-  {
-    icon: Home,
-    title: "Instalação de elétrica geral (Residencial & Comercial)",
-    description: "Execução de projetos elétricos do zero, com cabeamento estruturado e dimensionamento correto para atender todas as suas necessidades."
+    title: "Instalação e manutenção elétrica geral",
+    description: "Execução completa de projetos elétricos do zero, reparos e manutenções preventivas para imóveis residenciais, comerciais e industriais com total segurança e eficiência."
   },
   {
     icon: Server,
-    title: "Montagem e manutenção em quadro de distribuição",
-    description: "Organização, balanceamento de fases e instalação de dispositivos de proteção (DR, DPS, Disjuntores) para máxima segurança do seu imóvel."
-  },
-  {
-    icon: Sun,
-    title: "Instalação de painéis solares fotovoltaicos",
-    description: "Sistemas completos de energia solar para você gerar sua própria energia, reduzindo drasticamente a conta de luz com sustentabilidade."
-  },
-  {
-    icon: Smartphone,
-    title: "Automação Residencial (Smart Home & Domótica)",
-    description: "Transforme sua casa em um ambiente inteligente. Controle iluminação, climatização e segurança diretamente do seu smartphone ou por voz."
-  },
-  {
-    icon: Cctv,
-    title: "Instalação de CFTV & Câmeras de Segurança",
-    description: "Monitoramento 24 horas com câmeras de alta resolução e acesso remoto, proporcionando tranquilidade e proteção para seu patrimônio."
+    title: "Quadros de distribuição elétrica",
+    description: "Montagem, organização, balanceamento de fases e instalação de dispositivos de proteção (DR, DPS e disjuntores) para máxima segurança do seu imóvel."
   },
   {
     icon: UtilityPole,
-    title: "Padrão de Entrada (Instalação e Adequação)",
-    description: "Montagem e regularização do padrão de energia junto à concessionária local, garantindo a aprovação rápida e fornecimento seguro."
+    title: "Padrão de Entrada de energia",
+    description: "Instalação, montagem e adequação do padrão de energia junto à concessionária local, garantindo aprovação rápida e fornecimento seguro."
   },
   {
-    icon: ClipboardList,
-    title: "Projetos Elétricos & Laudos Técnicos",
-    description: "Elaboração de plantas, diagramas unifilares e emissão de TRT por profissional habilitado para atestar a conformidade das instalações."
+    icon: Smartphone,
+    title: "Automação Residencial",
+    description: "Transforme sua casa em um ambiente inteligente. Controle iluminação, climatização e dispositivos diretamente pelo seu smartphone ou por voz."
+  },
+  {
+    icon: Cctv,
+    title: "CFTV, Monitoramento & Segurança",
+    description: "Sistemas de monitoramento 24 horas com câmeras de alta resolução e acesso remoto, proporcionando tranquilidade e proteção para seu patrimônio."
   }
 ];
 
@@ -71,9 +53,12 @@ export default function Services() {
             Excelência Técnica
           </motion.span>
           <h2 className="text-4xl md:text-5xl font-bold text-azul-escuro uppercase">Nossos Serviços</h2>
+          <p className="text-gray-600 font-semibold tracking-wide mt-4 text-base md:text-lg">
+            Residencial • Comercial • Industrial
+          </p>
           <div className="w-24 h-1.5 bg-dourado mx-auto mt-6 rounded-full"></div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="flex flex-wrap justify-center gap-8">
           {services.map((service, index) => (
             <motion.div 
               key={service.title}
@@ -82,7 +67,7 @@ export default function Services() {
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               whileHover={{ y: -12 }}
-              className="relative bg-white p-8 rounded-2xl text-center transition-all shadow-[0_10px_40px_-15px_rgba(10,29,55,0.1)] hover:shadow-[0_20px_60px_-15px_rgba(197,160,89,0.2)] border border-gray-100 group overflow-hidden flex flex-col h-full"
+              className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.4rem)] relative bg-white p-8 rounded-2xl text-center transition-all shadow-[0_10px_40px_-15px_rgba(10,29,55,0.1)] hover:shadow-[0_20px_60px_-15px_rgba(197,160,89,0.2)] border border-gray-100 group overflow-hidden flex flex-col"
             >
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-azul-escuro to-dourado opacity-0 group-hover:opacity-100 transition-opacity"></div>
               <div className="flex justify-center mb-8">
@@ -93,12 +78,9 @@ export default function Services() {
               <h3 className="text-lg font-bold text-azul-escuro mb-4 min-h-[3.5rem] flex items-center justify-center leading-tight">
                 {service.title}
               </h3>
-              <p className="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">
+              <p className="text-gray-500 text-sm leading-relaxed flex-grow">
                 {service.description}
               </p>
-              <div className="pt-4 border-t border-gray-50 opacity-0 group-hover:opacity-100 transition-opacity mt-auto">
-                <span className="text-dourado text-xs font-bold uppercase tracking-wider">Consultar Especialista</span>
-              </div>
             </motion.div>
           ))}
         </div>

@@ -7,79 +7,95 @@ import { Link } from "react-router-dom";
 // Categorias mapeadas aos serviços (os nomes dos paths no supabase precisam ser iguais ao `id` ou em lowercase)
 const categories = [
   { id: "todas", name: "Todas as Fotos" },
-  { id: "carrossel", name: "Destaques / Carrossel" },
-  { id: "manutencao", name: "Manutenção Elétrica" },
-  { id: "instalacao", name: "Instalação Elétrica" },
-  { id: "quadros", name: "Quadros de Distribuição" },
-  { id: "solar", name: "Energia Solar" },
+  { id: "carrossel", name: "Destaques" },
+  { id: "eletrica-geral", name: "Instalação e Manutenção Elétrica" },
+  { id: "quadros", name: "Quadros de Distribuição Elétrica" },
+  { id: "padrao-entrada", name: "Padrão de Entrada de Energia" },
   { id: "automacao", name: "Automação Residencial" },
-  { id: "cftv", name: "CFTV & Câmeras" },
-  { id: "padrao-entrada", name: "Padrão de Entrada" },
-  { id: "projetos", name: "Projetos Elétricos" }
+  { id: "cftv", name: "CFTV, Monitoramento & Segurança" }
 ];
 
 export default function Portfolio() {
   const [activeTab, setActiveTab] = useState("todas");
   const [images, setImages] = useState<{ id: string; url: string; folder: string }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
   
   // Lightbox State
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(1);
 
+  const fetchAllImages = async () => {
+    setLoading(true);
+    setFetchError(false);
+    try {
+      const foldersToFetch = [
+        "carrossel",
+        "eletrica-geral",
+        "manutencao",
+        "instalacao",
+        "quadros",
+        "padrao-entrada",
+        "automacao",
+        "cftv",
+        ""
+      ];
+
+      const allImages: { id: string; url: string; folder: string }[] = [];
+      let errorCount = 0;
+
+      await Promise.all(
+        foldersToFetch.map(async (folder) => {
+          const { data, error } = await supabase.storage.from("portfolio-ohmix").list(folder, {
+            limit: 50,
+            offset: 0,
+            sortBy: { column: "name", order: "asc" },
+          });
+
+          if (error) {
+            errorCount += 1;
+            return;
+          }
+
+          if (data && Array.isArray(data)) {
+            data.forEach((file) => {
+              if (file.name && file.name !== ".emptyFolderPlaceholder" && file.id) {
+                // O caminho exato no bucket
+                const filePath = folder === "" ? file.name : `${folder}/${file.name}`;
+                const { data: publicUrlData } = supabase.storage.from("portfolio-ohmix").getPublicUrl(filePath);
+                const normalizedFolder =
+                  folder === ""
+                    ? "raiz"
+                    : folder === "manutencao" || folder === "instalacao"
+                    ? "eletrica-geral"
+                    : folder;
+
+                allImages.push({
+                  id: filePath,
+                  url: publicUrlData.publicUrl,
+                  folder: normalizedFolder
+                });
+              }
+            });
+          }
+        })
+      );
+
+      if (errorCount === foldersToFetch.length && allImages.length === 0) {
+        setFetchError(true);
+      }
+      setImages(allImages);
+    } catch {
+      setFetchError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Busca todas as imagens iterando sobre as principais pastas
   useEffect(() => {
     // Rolar para o topo suavemente ao carregar a página
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    
-    async function fetchAllImages() {
-      setLoading(true);
-      try {
-        const foldersToFetch = categories.filter(c => c.id !== "todas").map(c => c.id);
-        // Incluir a raiz ('') nas buscas para retro-compatibilidade do que o cliente já upou
-        foldersToFetch.push(""); 
-
-        const allImages: { id: string; url: string; folder: string }[] = [];
-
-        await Promise.all(
-          foldersToFetch.map(async (folder) => {
-            const { data, error } = await supabase.storage.from("portfolio-ohmix").list(folder, {
-              limit: 50,
-              offset: 0,
-              sortBy: { column: "name", order: "asc" },
-            });
-
-            if (error) {
-              console.error(`Erro ao buscar imagens da pasta ${folder}:`, error);
-              return;
-            }
-
-            if (data && Array.isArray(data)) {
-              data.forEach((file) => {
-                if (file.name && file.name !== ".emptyFolderPlaceholder" && file.id) {
-                  // O caminho exato no bucket
-                  const filePath = folder === "" ? file.name : `${folder}/${file.name}`;
-                  const { data: publicUrlData } = supabase.storage.from("portfolio-ohmix").getPublicUrl(filePath);
-                  
-                  allImages.push({
-                    id: filePath,
-                    url: publicUrlData.publicUrl,
-                    folder: folder === "" ? "raiz" : folder
-                  });
-                }
-              });
-            }
-          })
-        );
-
-        setImages(allImages);
-      } catch (error) {
-        console.error("Erro geral na busca:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
     fetchAllImages();
   }, []);
 
@@ -156,6 +172,20 @@ export default function Portfolio() {
             {loading ? (
               <div className="flex justify-center items-center h-64">
                 <div className="w-12 h-12 border-4 border-gray-200 border-t-dourado rounded-full animate-spin"></div>
+              </div>
+            ) : fetchError ? (
+              <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-16 text-center">
+                <div className="w-16 h-16 bg-gray-100 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <FolderOpen size={32} />
+                </div>
+                <h3 className="text-xl font-bold text-gray-700 mb-2">Não foi possível carregar as imagens</h3>
+                <p className="text-gray-500 mb-6">Verifique sua conexão e tente novamente em instantes.</p>
+                <button
+                  onClick={fetchAllImages}
+                  className="bg-azul-escuro text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-dourado hover:text-azul-escuro transition-colors"
+                >
+                  Tentar novamente
+                </button>
               </div>
             ) : filteredImages.length === 0 ? (
               <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-16 text-center">

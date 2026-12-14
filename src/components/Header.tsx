@@ -40,7 +40,7 @@ export default function Header() {
     { name: "Acervo de Obras", href: "/portfolio", isHash: false },
   ];
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string, isHash: boolean) => {
+  const handleNavClick = (e: { preventDefault: () => void }, href: string, isHash: boolean) => {
     e.preventDefault();
     if (isHash) {
       if (location.pathname === '/') {
@@ -63,7 +63,7 @@ export default function Header() {
       <div className="container mx-auto px-6 flex justify-between items-center max-w-7xl relative">
         <motion.a 
           href="/#inicio"
-          onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleNavClick(e, "/#inicio", true)}
+          onClick={(e: { preventDefault: () => void }) => handleNavClick(e, "/#inicio", true)}
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           className="flex flex-col items-center z-50 relative"
