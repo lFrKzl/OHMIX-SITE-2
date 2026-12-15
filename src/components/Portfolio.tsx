@@ -134,7 +134,7 @@ export default function Portfolio() {
             animate={{ opacity: 1, y: 0 }}
             className="text-3xl md:text-5xl font-bold text-azul-escuro uppercase"
           >
-            Portfólio de Obras
+            Portfólio
           </motion.h1>
           <div className="w-24 h-1.5 bg-dourado mx-auto mt-6 rounded-full"></div>
         </div>
