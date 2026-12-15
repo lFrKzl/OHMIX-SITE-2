@@ -37,7 +37,7 @@ export default function Header() {
     { name: "Serviços", href: "/#servicos", isHash: true },
     { name: "Sobre", href: "/#sobre", isHash: true },
     { name: "Contato", href: "/#contato", isHash: true },
-    { name: "Acervo de Obras", href: "/portfolio", isHash: false },
+    { name: "Portfólio", href: "/portfolio", isHash: false },
   ];
 
   const handleNavClick = (e: { preventDefault: () => void }, href: string, isHash: boolean) => {

@@ -103,7 +103,7 @@ export default function About() {
                 to="/portfolio"
                 className="inline-flex items-center justify-center px-8 py-4 bg-transparent border-2 border-dourado text-dourado hover:bg-dourado hover:text-azul-escuro rounded-xl font-bold transition-all duration-300 gap-3 group"
               >
-                Explorar Acervo de Obras
+                Explorar Portfólio
                 <Search size={20} className="group-hover:scale-110 transition-transform" />
               </Link>
             </div>
